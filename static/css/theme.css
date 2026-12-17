@@ -546,3 +546,30 @@ a:hover {
     animation-duration: 0.01ms !important;
   }
 }
+
+/* ---------- Keyboard Focus & Print Styles ---------- */
+:focus-visible {
+  outline: 2px solid var(--bq-terracotta);
+  outline-offset: 2px;
+}
+
+@media print {
+  .bq-sidebar,
+  .bq-topbar,
+  .bq-loading-overlay,
+  .btn-bq-primary,
+  .btn-bq-accent,
+  .btn-bq-outline,
+  form {
+    display: none !important;
+  }
+  body {
+    background: #ffffff;
+    color: #000000;
+  }
+  .bq-panel,
+  .bq-panel-parchment {
+    box-shadow: none;
+    border-color: #cccccc;
+  }
+}
