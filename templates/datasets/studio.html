@@ -1,0 +1,156 @@
+{% extends "base_app.html" %}
+{% block title %}Dataset Studio — BasketIQ{% endblock %}
+{% block breadcrumb %}03. Dataset Studio{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <span class="bq-eyebrow">03 / Data Engineering &amp; Quality</span>
+    <h1 class="font-display h2 mb-1">Dataset Studio</h1>
+    <p class="text-muted small mb-0">Upload transaction CSVs, map columns, inspect validation issues, or generate labeled synthetic data.</p>
+  </div>
+  <a href="{% url 'datasets:download_template' %}" class="btn-bq-outline">Download Sample CSV Template</a>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Upload Retail Transaction CSV</h2>
+      <form method="post" enctype="multipart/form-data" data-loading="true" data-loading-text="Validating CSV structure...">
+        {% csrf_token %}
+        <input type="hidden" name="action" value="upload">
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Dataset Name</label>
+          {{ upload_form.name }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Description (Optional)</label>
+          {{ upload_form.description }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">CSV File (Max 25 MB)</label>
+          {{ upload_form.csv_file }}
+          {% if upload_form.csv_file.errors %}<div class="text-danger small mt-1">{{ upload_form.csv_file.errors|striptags }}</div>{% endif %}
+        </div>
+        <button type="submit" class="btn-bq-primary">Upload &amp; Inspect Data</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="bq-panel-parchment h-100">
+      <span class="bq-badge bq-badge-terracotta mb-2">SYNTHETIC DATA GENERATOR</span>
+      <h2 class="font-display h5 mb-2">Generate Reproducible Demo Dataset</h2>
+      <p class="small text-muted mb-3">
+        Creates a clearly labeled synthetic retail transaction dataset using a fixed random seed across 4 stores and 6 categories.
+      </p>
+      <form action="{% url 'datasets:generate_synthetic' %}" method="post" data-loading="true" data-loading-text="Generating and importing synthetic baskets...">
+        {% csrf_token %}
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Customers</label>
+            {{ synthetic_form.num_customers }}
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Random Seed</label>
+            {{ synthetic_form.seed }}
+          </div>
+        </div>
+        <button type="submit" class="btn-bq-accent w-100 justify-content-center">Generate &amp; Ingest Synthetic CSV</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<!-- Datasets Registry -->
+<div class="bq-panel p-0 overflow-hidden mb-4">
+  <div class="px-3 py-2 border-bottom bg-light d-flex justify-content-between align-items-center">
+    <h2 class="font-display h5 mb-0">Registered Datasets</h2>
+    <span class="small text-muted">{{ datasets|length }} total</span>
+  </div>
+  <div class="table-responsive">
+    <table class="bq-table">
+      <thead>
+        <tr>
+          <th>Dataset Name</th>
+          <th>Origin</th>
+          <th>Status</th>
+          <th>Rows (Valid / Invalid / Dupes)</th>
+          <th>Uploaded By</th>
+          <th>Created</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for ds in datasets %}
+          <tr>
+            <td class="fw-semibold">
+              <a href="{% url 'datasets:detail' pk=ds.pk %}">{{ ds.name }}</a>
+            </td>
+            <td>
+              {% if ds.is_synthetic %}
+                <span class="bq-badge bq-badge-terracotta">Synthetic</span>
+              {% else %}
+                <span class="bq-badge bq-badge-neutral">Uploaded CSV</span>
+              {% endif %}
+            </td>
+            <td>
+              {% if ds.status == "processed" %}
+                <span class="bq-badge bq-badge-forest">{{ ds.get_status_display }}</span>
+              {% elif ds.status == "failed" %}
+                <span class="bq-badge bq-badge-danger">{{ ds.get_status_display }}</span>
+              {% else %}
+                <span class="bq-badge bq-badge-neutral">{{ ds.get_status_display }}</span>
+              {% endif %}
+            </td>
+            <td class="small tabular-nums">
+              {{ ds.row_count }} total ({{ ds.valid_row_count }} valid / {{ ds.invalid_row_count }} invalid / {{ ds.duplicate_row_count }} dupes)
+            </td>
+            <td class="small">{{ ds.uploaded_by.username|default:"system" }}</td>
+            <td class="small text-muted">{{ ds.created_at|date:"Y-m-d H:i" }}</td>
+            <td class="text-end"><a href="{% url 'datasets:detail' pk=ds.pk %}" class="small fw-semibold">Manage &rarr;</a></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center py-4 text-muted">No datasets uploaded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Import Audit History -->
+<div class="bq-panel p-0 overflow-hidden">
+  <div class="px-3 py-2 border-bottom bg-light">
+    <h2 class="font-display h5 mb-0">Recent Import Audit Log</h2>
+  </div>
+  <div class="table-responsive">
+    <table class="bq-table">
+      <thead>
+        <tr>
+          <th>Import #</th>
+          <th>Dataset</th>
+          <th>Status</th>
+          <th>Baskets Inserted</th>
+          <th>Items Inserted</th>
+          <th>Skipped Invalid</th>
+          <th>Timestamp</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for imp in imports %}
+          <tr>
+            <td>#{{ imp.pk }}</td>
+            <td><a href="{% url 'datasets:detail' pk=imp.dataset.pk %}">{{ imp.dataset.name }}</a></td>
+            <td><span class="bq-badge bq-badge-neutral">{{ imp.get_status_display }}</span></td>
+            <td class="tabular-nums">{{ imp.inserted_transactions }}</td>
+            <td class="tabular-nums">{{ imp.inserted_items }}</td>
+            <td class="tabular-nums">{{ imp.skipped_rows }}</td>
+            <td class="small text-muted">{{ imp.created_at|date:"Y-m-d H:i" }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center py-3 text-muted">No import runs recorded yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
