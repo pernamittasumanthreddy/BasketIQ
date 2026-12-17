@@ -18,6 +18,9 @@
       {% endfor %}
     </select>
     <button type="submit" class="btn btn-sm btn-bq-primary">Explore</button>
+    {% if selected_product %}
+      <a href="{% url 'basket_analysis:index' %}?q={{ selected_product.name|urlencode }}" class="btn btn-sm btn-bq-outline">Matching Rules</a>
+    {% endif %}
   </form>
 </div>
 
