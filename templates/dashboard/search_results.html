@@ -1,0 +1,56 @@
+{% extends "base_app.html" %}
+{% block title %}Global Search — BasketIQ{% endblock %}
+{% block breadcrumb %}Search{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <span class="bq-eyebrow">Global Workspace Search</span>
+  <h1 class="font-display h2 mb-1">Results for "{{ query }}"</h1>
+</div>
+
+<div class="row g-4">
+  <div class="col-md-6">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Products ({{ results.products|length }})</h2>
+      {% for p in results.products %}
+        <div class="py-2 border-bottom d-flex justify-content-between small">
+          <a href="{% url 'basket_analysis:relationships' %}?product={{ p.code }}" class="fw-semibold">{{ p.name }}</a>
+          <span class="text-muted">{{ p.code }} &bull; {{ p.category }}</span>
+        </div>
+      {% empty %}<div class="text-muted small">No matching products.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Transactions ({{ results.transactions|length }})</h2>
+      {% for t in results.transactions %}
+        <div class="py-2 border-bottom d-flex justify-content-between small">
+          <a href="{% url 'transactions:detail' pk=t.id %}" class="fw-semibold">{{ t.code }}</a>
+          <span class="tabular-nums">${{ t.amount|floatformat:2 }} &bull; {{ t.date }}</span>
+        </div>
+      {% empty %}<div class="text-muted small">No matching transactions.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Customers ({{ results.customers|length }})</h2>
+      {% for c in results.customers %}
+        <div class="py-2 border-bottom d-flex justify-content-between small">
+          <a href="{% url 'transactions:customer_detail' pk=c.id %}" class="fw-semibold">{{ c.code }}</a>
+          <span class="text-muted">{{ c.name }}</span>
+        </div>
+      {% empty %}<div class="text-muted small">No matching customers.</div>{% endfor %}
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Association Rules ({{ results.rules|length }})</h2>
+      {% for r in results.rules %}
+        <div class="py-2 border-bottom small">
+          <a href="{% url 'basket_analysis:rule_detail' pk=r.id %}" class="fw-semibold">{{ r.text }}</a>
+          <span class="bq-badge bq-badge-terracotta ms-1">{{ r.lift }}x lift</span>
+        </div>
+      {% empty %}<div class="text-muted small">No matching rules.</div>{% endfor %}
+    </div>
+  </div>
+</div>
+{% endblock %}
