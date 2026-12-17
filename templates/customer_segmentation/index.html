@@ -1,0 +1,152 @@
+{% extends "base_app.html" %}
+{% block title %}Customer Segments (K-Means) — BasketIQ{% endblock %}
+{% block breadcrumb %}06. Customer Segments{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <span class="bq-eyebrow">06 / Standardized RFM K-Means</span>
+    <h1 class="font-display h2 mb-1">Customer Segmentation</h1>
+    <p class="text-muted small mb-0">Cluster shoppers by Recency, Frequency, Monetary value, basket size, and category breadth.</p>
+  </div>
+  {% if active_run %}
+    <a href="{% url 'customer_segmentation:export_csv' %}?run={{ active_run.pk }}" class="btn-bq-outline">Export Assignments CSV</a>
+  {% endif %}
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Configure K-Means Run</h2>
+      <form method="post" data-loading="true" data-loading-text="Standardizing RFM features and fitting K-Means...">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Number of Clusters (k)</label>
+          {{ form.n_clusters }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Dataset Scope</label>
+          {{ form.dataset }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Store Scope</label>
+          {{ form.store }}
+        </div>
+        <button type="submit" class="btn-bq-primary w-100 justify-content-center">Run K-Means Clustering</button>
+      </form>
+      {% if active_run %}
+        <div class="mt-3 pt-2 border-top small">
+          <div><strong>Run #{{ active_run.pk }}</strong> &bull; {{ active_run.result_summary.total_customers|default:0 }} customers</div>
+          <div><strong>Silhouette Score:</strong> {{ active_run.result_summary.silhouette_score|default:"N/A" }}</div>
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Segment Share</h2>
+      <div style="height:240px;"><canvas id="segCountChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Avg Monetary Spend ($)</h2>
+      <div style="height:240px;"><canvas id="segMonetaryChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+<!-- Cluster Statistical Cards -->
+<div class="row g-3 mb-4">
+  {% for seg in segments %}
+    <div class="col-md-6 col-xl-3">
+      <div class="bq-panel h-100" style="border-top: 3px solid {{ seg.color_hex }};">
+        <div class="d-flex justify-content-between align-items-start mb-2">
+          <h3 class="font-display h5 mb-0">{{ seg.name }}</h3>
+          <span class="bq-badge bq-badge-neutral">{{ seg.customer_count }}</span>
+        </div>
+        <p class="small text-muted mb-3">{{ seg.description }}</p>
+        <div class="small border-top pt-2 tabular-nums">
+          <div><strong>Avg Recency:</strong> {{ seg.avg_recency_days|floatformat:1 }} days</div>
+          <div><strong>Avg Frequency:</strong> {{ seg.avg_frequency|floatformat:1 }} orders</div>
+          <div><strong>Avg Spend:</strong> ${{ seg.avg_monetary|floatformat:2 }}</div>
+          <div><strong>Avg Basket:</strong> {{ seg.avg_basket_size|floatformat:1 }} items</div>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12"><div class="bq-panel text-center py-4 text-muted">Run K-Means clustering above to generate customer segments.</div></div>
+  {% endfor %}
+</div>
+
+<!-- Customer Inspection Table -->
+<div class="bq-panel p-0 overflow-hidden">
+  <div class="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h2 class="font-display h5 mb-0">Individual Customer Cluster Assignments</h2>
+    <form method="get" class="d-flex gap-2">
+      {% if active_run %}<input type="hidden" name="run" value="{{ active_run.pk }}">{% endif %}
+      <select name="segment" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All Segments</option>
+        {% for seg in segments %}<option value="{{ seg.pk }}" {% if filters.segment == seg.pk|stringformat:"s" %}selected{% endif %}>{{ seg.name }}</option>{% endfor %}
+      </select>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Customer or category">
+      <button type="submit" class="btn btn-sm btn-bq-primary">Filter</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="bq-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Assigned Segment</th>
+          <th>Recency (days)</th>
+          <th>Frequency</th>
+          <th>Monetary</th>
+          <th>Avg Basket</th>
+          <th>Preferred Category</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for m in members_page %}
+          <tr>
+            <td class="fw-semibold"><a href="{% url 'transactions:customer_detail' pk=m.customer.pk %}">{{ m.customer.customer_code }}</a></td>
+            <td><span class="bq-badge bq-badge-forest">{{ m.segment.name }}</span></td>
+            <td class="tabular-nums">{{ m.recency_days|floatformat:1 }}</td>
+            <td class="tabular-nums">{{ m.frequency }}</td>
+            <td class="tabular-nums fw-semibold">${{ m.monetary|floatformat:2 }}</td>
+            <td class="tabular-nums">{{ m.avg_basket_size|floatformat:1 }}</td>
+            <td>{{ m.preferred_category }}</td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="7" class="text-center py-4 text-muted">No customer assignments found.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const payload = {{ chart_payload_json|safe }};
+  if (payload.segments && payload.segments.length) {
+    window.BasketCharts.renderDoughnut(
+      "segCountChart",
+      payload.segments.map(function (s) { return s.name; }),
+      payload.segments.map(function (s) { return s.count; }),
+      payload.segments.map(function (s) { return s.color; })
+    );
+    window.BasketCharts.renderBar(
+      "segMonetaryChart",
+      payload.segments.map(function (s) { return s.name; }),
+      payload.segments.map(function (s) { return s.avg_monetary; }),
+      "Avg Monetary ($)",
+      true,
+      payload.segments.map(function (s) { return s.color; })
+    );
+  }
+})();
+</script>
+{% endblock %}
