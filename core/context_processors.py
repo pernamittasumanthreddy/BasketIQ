@@ -2,7 +2,6 @@
 
 from django.db.utils import OperationalError, ProgrammingError
 
-
 SIDEBAR_NAV_ITEMS = [
     {"num": "01", "label": "Overview", "url_name": "dashboard:overview", "icon": "overview", "prefix": "/dashboard"},
     {"num": "02", "label": "Transactions", "url_name": "transactions:list", "icon": "transactions", "prefix": "/transactions"},
