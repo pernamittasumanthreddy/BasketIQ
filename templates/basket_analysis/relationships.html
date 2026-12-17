@@ -1,0 +1,102 @@
+{% extends "base_app.html" %}
+{% block title %}Product Relationships — BasketIQ{% endblock %}
+{% block breadcrumb %}05. Product Relationships{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <span class="bq-eyebrow">05 / Co-Purchase Explorer</span>
+    <h1 class="font-display h2 mb-1">Product Relationship Explorer</h1>
+    <p class="text-muted small mb-0">Select any SKU to visualize complementary products and cross-category affinities.</p>
+  </div>
+  <form method="get" class="d-flex gap-2 align-items-center">
+    <select name="product" class="form-select form-select-sm" style="min-width:260px;" onchange="this.form.submit()">
+      <option value="">All Top Network Connections</option>
+      {% for p in products %}
+        <option value="{{ p.product_code }}" {% if selected_code == p.product_code %}selected{% endif %}>
+          {{ p.name }} ({{ p.product_code }})
+        </option>
+      {% endfor %}
+    </select>
+    <button type="submit" class="btn btn-sm btn-bq-primary">Explore</button>
+  </form>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-7">
+    <div class="bq-panel h-100">
+      <div class="d-flex justify-content-between align-items-center mb-2">
+        <h2 class="font-display h5 mb-0">
+          {% if selected_product %}Network around {{ selected_product.name }}{% else %}Association Network Graph{% endif %}
+        </h2>
+        <span class="small text-muted">Click any node to refocus</span>
+      </div>
+      <div id="relationshipNetworkCanvas"></div>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">
+        {% if selected_product %}Complementary Products for {{ selected_product.name }}{% else %}Select a Product Above{% endif %}
+      </h2>
+      <div class="table-responsive" style="max-height:390px;">
+        <table class="bq-table">
+          <thead>
+            <tr><th>Product</th><th>Direction</th><th>Conf %</th><th>Lift</th></tr>
+          </thead>
+          <tbody>
+            {% for rp in graph.related_products %}
+              <tr>
+                <td>
+                  <a href="?product={{ rp.product_code }}" class="fw-semibold">{{ rp.product_name }}</a>
+                  <div class="small text-muted">{{ rp.category }}</div>
+                </td>
+                <td class="small">{{ rp.direction }}</td>
+                <td class="tabular-nums">{{ rp.confidence_pct }}%</td>
+                <td><span class="bq-badge bq-badge-terracotta tabular-nums">{{ rp.lift }}x</span></td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="4" class="text-center py-4 text-muted small">No direct association rules found for this SKU at current Apriori thresholds.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="bq-panel p-0 overflow-hidden">
+  <div class="px-3 py-2 border-bottom bg-light">
+    <h2 class="font-display h5 mb-0">Frequently Associated Categories</h2>
+  </div>
+  <div class="table-responsive">
+    <table class="bq-table">
+      <thead><tr><th>Antecedent Category</th><th>Consequent Category</th><th>Rules Count</th><th>Avg Confidence</th><th>Peak Lift</th></tr></thead>
+      <tbody>
+        {% for cp in graph.category_pairs %}
+          <tr>
+            <td class="fw-semibold">{{ cp.source_cat }}</td>
+            <td class="fw-semibold">{{ cp.target_cat }}</td>
+            <td class="tabular-nums">{{ cp.rule_count }}</td>
+            <td class="tabular-nums">{{ cp.avg_conf }}%</td>
+            <td><span class="bq-badge bq-badge-forest tabular-nums">{{ cp.max_lift }}x</span></td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="5" class="text-center py-3 text-muted">Run Apriori first to compute category associations.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const graph = {{ graph_json|safe }};
+  window.BasketNetworkGraph.render("relationshipNetworkCanvas", graph, function (sku) {
+    window.location.href = "?product=" + encodeURIComponent(sku);
+  });
+})();
+</script>
+{% endblock %}

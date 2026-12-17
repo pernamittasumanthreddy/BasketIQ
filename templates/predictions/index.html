@@ -1,0 +1,226 @@
+{% extends "base_app.html" %}
+{% block title %}Purchase Predictions — BasketIQ{% endblock %}
+{% block breadcrumb %}07. Purchase Predictions{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <span class="bq-eyebrow">07 / Temporal Leakage-Free ML</span>
+    <h1 class="font-display h2 mb-1">Purchase Pattern Prediction</h1>
+    <p class="text-muted small mb-0">Probabilistic repeat, cadence, next-category, and declining-activity models trained on strict temporal cutoffs.</p>
+  </div>
+  {% if repeat_mv %}
+    <a href="{% url 'predictions:export_csv' %}?run={{ active_run.pk }}" class="btn-bq-outline">Export Predictions CSV</a>
+  {% endif %}
+</div>
+
+{% if repeat_mv %}
+  <div class="alert alert-warning border small mb-4">
+    <strong>Model Scope &amp; Limitations:</strong> {{ repeat_mv.limitations_note }}
+  </div>
+{% endif %}
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-4">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Train &amp; Score Models</h2>
+      <form method="post" data-loading="true" data-loading-text="Splitting transaction dates and evaluating models...">
+        {% csrf_token %}
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Classifier Algorithm</label>
+          {{ form.algorithm }}
+        </div>
+        <div class="mb-2">
+          <label class="form-label small fw-semibold">Dataset Scope</label>
+          {{ form.dataset }}
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Store Scope</label>
+          {{ form.store }}
+        </div>
+        <button type="submit" class="btn-bq-primary w-100 justify-content-center">Train Temporal Models</button>
+      </form>
+      {% if active_run and not active_run.result_summary.sufficient_data %}
+        <div class="alert alert-info small mt-3 mb-0">{{ active_run.result_summary.message }}</div>
+      {% endif %}
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Feature Importance (Repeat Model)</h2>
+      <div style="height:240px;"><canvas id="predFeatureChart"></canvas></div>
+    </div>
+  </div>
+
+  <div class="col-lg-4">
+    <div class="bq-panel h-100">
+      <h2 class="font-display h5 mb-3">Activity Trend Breakdown</h2>
+      <div style="height:240px;"><canvas id="predTrendChart"></canvas></div>
+    </div>
+  </div>
+</div>
+
+{% if repeat_mv %}
+  <!-- Evaluation Metrics Strip -->
+  <div class="bq-kpi-strip mb-4">
+    <div class="bq-kpi-cell">
+      <div class="bq-kpi-label">Temporal Cutoff Date</div>
+      <div class="bq-kpi-value fs-4">{{ repeat_mv.cutoff_date|date:"Y-m-d" }}</div>
+      <div class="bq-kpi-note">Train: {{ repeat_mv.train_size }} | Test: {{ repeat_mv.test_size }}</div>
+    </div>
+    <div class="bq-kpi-cell">
+      <div class="bq-kpi-label">Repeat Classifier Accuracy</div>
+      <div class="bq-kpi-value">{{ repeat_mv.metrics.accuracy|floatformat:3 }}</div>
+      <div class="bq-kpi-note">F1: {{ repeat_mv.metrics.f1_score|floatformat:3 }} | ROC-AUC: {{ repeat_mv.metrics.roc_auc|default:"N/A" }}</div>
+    </div>
+    <div class="bq-kpi-cell">
+      <div class="bq-kpi-label">Precision / Recall</div>
+      <div class="bq-kpi-value fs-4">{{ repeat_mv.metrics.precision|floatformat:3 }} / {{ repeat_mv.metrics.recall|floatformat:3 }}</div>
+      <div class="bq-kpi-note">Algorithm: {{ repeat_mv.algorithm }}</div>
+    </div>
+    <div class="bq-kpi-cell">
+      <div class="bq-kpi-label">30d Frequency Regressor</div>
+      <div class="bq-kpi-value fs-4">
+        {% if model_map.purchase_frequency %}MAE {{ model_map.purchase_frequency.metrics.mae }}{% else %}N/A{% endif %}
+      </div>
+      <div class="bq-kpi-note">
+        {% if model_map.purchase_frequency %}RMSE: {{ model_map.purchase_frequency.metrics.rmse }} | R&sup2;: {{ model_map.purchase_frequency.metrics.r2 }}{% endif %}
+      </div>
+    </div>
+  </div>
+
+  <!-- Confusion Matrix & Secondary Models -->
+  <div class="row g-4 mb-4">
+    <div class="col-md-5">
+      <div class="bq-panel h-100">
+        <h2 class="font-display h5 mb-3">Test-Set Confusion Matrix (Repeat Purchase)</h2>
+        {% if repeat_mv.metrics.confusion_matrix %}
+          <table class="bq-table text-center">
+            <thead><tr><th></th><th>Predicted: No</th><th>Predicted: Yes</th></tr></thead>
+            <tbody>
+              <tr>
+                <th class="text-start small">Actual: No</th>
+                <td class="tabular-nums fw-bold">{{ repeat_mv.metrics.confusion_matrix.0.0 }}</td>
+                <td class="tabular-nums">{{ repeat_mv.metrics.confusion_matrix.0.1 }}</td>
+              </tr>
+              <tr>
+                <th class="text-start small">Actual: Yes</th>
+                <td class="tabular-nums">{{ repeat_mv.metrics.confusion_matrix.1.0 }}</td>
+                <td class="tabular-nums fw-bold">{{ repeat_mv.metrics.confusion_matrix.1.1 }}</td>
+              </tr>
+            </tbody>
+          </table>
+        {% else %}
+          <div class="text-muted small">Confusion matrix unavailable.</div>
+        {% endif %}
+      </div>
+    </div>
+    <div class="col-md-7">
+      <div class="bq-panel h-100">
+        <h2 class="font-display h5 mb-3">Registered Model Versions (Run #{{ active_run.pk }})</h2>
+        <div class="table-responsive">
+          <table class="bq-table">
+            <thead><tr><th>Task</th><th>Algorithm</th><th>Version</th><th>Key Metric</th></tr></thead>
+            <tbody>
+              {% for mv in model_versions %}
+                <tr>
+                  <td class="fw-semibold">{{ mv.get_model_name_display }}</td>
+                  <td class="small">{{ mv.algorithm }}</td>
+                  <td><span class="bq-badge bq-badge-neutral">{{ mv.version }}</span></td>
+                  <td class="small tabular-nums">
+                    {% if mv.model_name == "purchase_frequency" %}
+                      MAE={{ mv.metrics.mae }}, RMSE={{ mv.metrics.rmse }}
+                    {% elif mv.metrics.accuracy %}
+                      Acc={{ mv.metrics.accuracy }}{% if mv.metrics.roc_auc %}, AUC={{ mv.metrics.roc_auc }}{% endif %}
+                    {% else %}
+                      {{ mv.metrics.note|default:"Evaluated" }}
+                    {% endif %}
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+{% endif %}
+
+<!-- Customer Probabilistic Predictions Table -->
+<div class="bq-panel p-0 overflow-hidden">
+  <div class="px-3 py-2 border-bottom bg-light d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <h2 class="font-display h5 mb-0">Customer Probabilistic Forecasts</h2>
+    <form method="get" class="d-flex gap-2">
+      {% if active_run %}<input type="hidden" name="run" value="{{ active_run.pk }}">{% endif %}
+      <select name="trend" class="form-select form-select-sm" onchange="this.form.submit()">
+        <option value="">All Activity Trends</option>
+        <option value="growing" {% if filters.trend == "growing" %}selected{% endif %}>Growing Activity</option>
+        <option value="stable" {% if filters.trend == "stable" %}selected{% endif %}>Stable Activity</option>
+        <option value="declining" {% if filters.trend == "declining" %}selected{% endif %}>Decreasing Activity</option>
+      </select>
+      <input type="text" name="q" value="{{ filters.q }}" class="form-control form-control-sm" placeholder="Customer or category">
+      <button type="submit" class="btn btn-sm btn-bq-primary">Filter</button>
+    </form>
+  </div>
+  <div class="table-responsive">
+    <table class="bq-table">
+      <thead>
+        <tr>
+          <th>Customer</th>
+          <th>Repeat Probability</th>
+          <th>Est. 30d Orders</th>
+          <th>Likely Product Category</th>
+          <th>Decline Risk</th>
+          <th>Trend</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for p in preds_page %}
+          <tr>
+            <td class="fw-semibold"><a href="{% url 'transactions:customer_detail' pk=p.customer.pk %}">{{ p.customer.customer_code }}</a></td>
+            <td class="tabular-nums fw-semibold">{% widthratio p.repeat_purchase_probability 1 100 %}%</td>
+            <td class="tabular-nums">{{ p.predicted_frequency_30d }}</td>
+            <td><span class="bq-badge bq-badge-neutral">{{ p.predicted_top_category }}</span></td>
+            <td class="tabular-nums">{% widthratio p.declining_activity_probability 1 100 %}%</td>
+            <td>
+              {% if p.activity_trend == "declining" %}
+                <span class="bq-badge bq-badge-danger">{{ p.get_activity_trend_display }}</span>
+              {% elif p.activity_trend == "growing" %}
+                <span class="bq-badge bq-badge-forest">{{ p.get_activity_trend_display }}</span>
+              {% else %}
+                <span class="bq-badge bq-badge-neutral">{{ p.get_activity_trend_display }}</span>
+              {% endif %}
+            </td>
+          </tr>
+        {% empty %}
+          <tr><td colspan="6" class="text-center py-4 text-muted">Train temporal prediction models above to generate customer probabilities.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const payload = {{ chart_payload_json|safe }};
+  if (payload.feature_importance && payload.feature_importance.length) {
+    window.BasketCharts.renderBar(
+      "predFeatureChart",
+      payload.feature_importance.slice(0, 7).map(function (f) { return f.feature; }),
+      payload.feature_importance.slice(0, 7).map(function (f) { return f.importance; }),
+      "Relative Importance",
+      true
+    );
+  }
+  const tc = payload.trend_counts || {};
+  window.BasketCharts.renderDoughnut(
+    "predTrendChart",
+    ["Growing", "Stable", "Declining"],
+    [tc.growing || 0, tc.stable || 0, tc.declining || 0],
+    ["#163a2c", "#52796f", "#9b2226"]
+  );
+})();
+</script>
+{% endblock %}
