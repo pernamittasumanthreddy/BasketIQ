@@ -1,0 +1,211 @@
+{% extends "base_app.html" %}
+{% block title %}Settings &amp; Administration — BasketIQ{% endblock %}
+{% block breadcrumb %}11. Settings{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <span class="bq-eyebrow">11 / Governance &amp; Administration</span>
+  <h1 class="font-display h2 mb-1">Platform Settings &amp; Administration</h1>
+  <p class="text-muted small mb-0">Manage users, roles, dataset imports, ML jobs, categories, activity logs, and thresholds.</p>
+</div>
+
+{% if not is_admin %}
+  <div class="bq-panel">
+    <h2 class="font-display h5 mb-2">Analyst Workspace Preferences</h2>
+    <p class="small text-muted mb-3">
+      Your account holds the <strong>{{ user.get_role_display }}</strong> role. User management, role assignments, and global platform
+      thresholds are restricted to Administrators.
+    </p>
+    <a href="{% url 'accounts:profile' %}" class="btn-bq-primary">Edit My Profile &amp; Store Preference</a>
+  </div>
+{% else %}
+  <ul class="nav nav-tabs mb-4">
+    <li class="nav-item"><a class="nav-link {% if tab == 'users' %}active fw-bold{% endif %}" href="?tab=users">Users &amp; Roles</a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'imports' %}active fw-bold{% endif %}" href="?tab=imports">Dataset Imports</a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'jobs' %}active fw-bold{% endif %}" href="?tab=jobs">Analysis Jobs</a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'models' %}active fw-bold{% endif %}" href="?tab=models">Model History</a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'categories' %}active fw-bold{% endif %}" href="?tab=categories">Categories</a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'logs' %}active fw-bold{% endif %}" href="?tab=logs">Activity Logs</a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'errors' %}active fw-bold{% endif %}" href="?tab=errors">Error Logs</a></li>
+    <li class="nav-item"><a class="nav-link {% if tab == 'config' %}active fw-bold{% endif %}" href="?tab=config">App Settings</a></li>
+  </ul>
+
+  {% if tab == 'users' %}
+    <form method="get" class="d-flex gap-2 mb-3">
+      <input type="hidden" name="tab" value="users">
+      <input type="text" name="q" value="{{ q }}" class="form-control form-control-sm" style="max-width:280px;" placeholder="Search username or email">
+      <button type="submit" class="btn btn-sm btn-bq-primary">Search</button>
+    </form>
+    <div class="bq-panel p-0 overflow-hidden">
+      <table class="bq-table">
+        <thead><tr><th>Username</th><th>Email</th><th>Role</th><th>Status</th><th>Joined</th><th>Actions</th></tr></thead>
+        <tbody>
+          {% for u in users_page %}
+            <tr>
+              <td class="fw-semibold">{{ u.username }}</td>
+              <td class="small">{{ u.email }}</td>
+              <td>
+                <form action="{% url 'administration:update_user_role' pk=u.pk %}" method="post" class="d-flex gap-1 align-items-center">
+                  {% csrf_token %}
+                  <select name="role" class="form-select form-select-sm" style="width:140px;">
+                    <option value="analyst" {% if u.role == "analyst" %}selected{% endif %}>Retail Analyst</option>
+                    <option value="admin" {% if u.role == "admin" %}selected{% endif %}>Administrator</option>
+                  </select>
+                  <button type="submit" class="btn btn-sm btn-bq-outline">Update</button>
+                </form>
+              </td>
+              <td>
+                <span class="bq-badge {% if u.is_active %}bq-badge-forest{% else %}bq-badge-danger{% endif %}">
+                  {% if u.is_active %}Active{% else %}Disabled{% endif %}
+                </span>
+              </td>
+              <td class="small text-muted">{{ u.date_joined|date:"Y-m-d" }}</td>
+              <td>
+                <form action="{% url 'administration:toggle_user_active' pk=u.pk %}" method="post">
+                  {% csrf_token %}
+                  <button type="submit" class="btn btn-sm btn-link text-danger p-0" data-confirm="Change active status for {{ u.username }}?">
+                    {% if u.is_active %}Deactivate{% else %}Activate{% endif %}
+                  </button>
+                </form>
+              </td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif tab == 'imports' %}
+    <div class="bq-panel p-0 overflow-hidden">
+      <table class="bq-table">
+        <thead><tr><th>#</th><th>Dataset</th><th>User</th><th>Status</th><th>Baskets</th><th>Skipped</th><th>Timestamp</th></tr></thead>
+        <tbody>
+          {% for imp in imports_page %}
+            <tr>
+              <td>#{{ imp.pk }}</td>
+              <td><a href="{% url 'datasets:detail' pk=imp.dataset.pk %}">{{ imp.dataset.name }}</a></td>
+              <td class="small">{{ imp.imported_by.username|default:"system" }}</td>
+              <td><span class="bq-badge bq-badge-neutral">{{ imp.get_status_display }}</span></td>
+              <td class="tabular-nums">{{ imp.inserted_transactions }}</td>
+              <td class="tabular-nums">{{ imp.skipped_rows }}</td>
+              <td class="small text-muted">{{ imp.created_at|date:"Y-m-d H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif tab == 'jobs' %}
+    <div class="bq-panel p-0 overflow-hidden">
+      <table class="bq-table">
+        <thead><tr><th>Run #</th><th>Type</th><th>Status</th><th>User</th><th>Duration</th><th>Summary</th><th>Started</th></tr></thead>
+        <tbody>
+          {% for j in jobs_page %}
+            <tr>
+              <td>#{{ j.pk }}</td>
+              <td class="fw-semibold">{{ j.get_run_type_display }}</td>
+              <td><span class="bq-badge {% if j.status == 'failed' %}bq-badge-danger{% else %}bq-badge-forest{% endif %}">{{ j.get_status_display }}</span></td>
+              <td class="small">{{ j.triggered_by.username|default:"system" }}</td>
+              <td class="tabular-nums small">{{ j.duration_ms|default:"—" }} ms</td>
+              <td class="small">{{ j.result_summary.message|default:j.error_message|truncatechars:80 }}</td>
+              <td class="small text-muted">{{ j.started_at|date:"Y-m-d H:i" }}</td>
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif tab == 'models' %}
+    <div class="bq-panel p-0 overflow-hidden">
+      <table class="bq-table">
+        <thead><tr><th>Model</th><th>Algorithm</th><th>Version</th><th>Cutoff Date</th><th>Train / Test</th><th>Active</th></tr></thead>
+        <tbody>
+          {% for mv in models_list %}
+            <tr>
+              <td class="fw-semibold">{{ mv.get_model_name_display }}</td>
+              <td class="small">{{ mv.algorithm }}</td>
+              <td>{{ mv.version }}</td>
+              <td class="small">{{ mv.cutoff_date|date:"Y-m-d" }}</td>
+              <td class="tabular-nums small">{{ mv.train_size }} / {{ mv.test_size }}</td>
+              <td>{% if mv.is_active %}<span class="bq-badge bq-badge-forest">Active</span>{% else %}<span class="bq-badge bq-badge-neutral">Archived</span>{% endif %}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="6" class="text-center py-4 text-muted">No trained models recorded.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif tab == 'categories' %}
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="bq-panel">
+          <h2 class="font-display h5 mb-3">Add Product Category</h2>
+          <form action="{% url 'administration:create_category' %}" method="post">
+            {% csrf_token %}
+            <div class="mb-2"><label class="form-label small fw-semibold">Name</label><input type="text" name="name" class="form-control form-control-sm" required></div>
+            <div class="mb-2"><label class="form-label small fw-semibold">Color Hex</label><input type="color" name="display_color" value="#1b4332" class="form-control form-control-color"></div>
+            <div class="mb-3"><label class="form-label small fw-semibold">Description</label><textarea name="description" rows="2" class="form-control form-control-sm"></textarea></div>
+            <button type="submit" class="btn-bq-primary w-100 justify-content-center">Create Category</button>
+          </form>
+        </div>
+      </div>
+      <div class="col-md-8">
+        <div class="bq-panel p-0 overflow-hidden">
+          <table class="bq-table">
+            <thead><tr><th>Category</th><th>Color</th><th>Products</th><th></th></tr></thead>
+            <tbody>
+              {% for cat in categories_list %}
+                <tr>
+                  <td class="fw-semibold">{{ cat.name }}</td>
+                  <td><span class="badge" style="background:{{ cat.display_color }};">{{ cat.display_color }}</span></td>
+                  <td class="tabular-nums">{{ cat.product_count }}</td>
+                  <td class="text-end">
+                    <form action="{% url 'administration:delete_category' pk=cat.pk %}" method="post" class="d-inline">
+                      {% csrf_token %}
+                      <button type="submit" class="btn btn-sm btn-link text-danger p-0" data-confirm="Delete category '{{ cat.name }}'?">Delete</button>
+                    </form>
+                  </td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% elif tab in 'logs,errors' %}
+    <div class="bq-panel p-0 overflow-hidden">
+      <table class="bq-table">
+        <thead><tr><th>Severity</th><th>Module</th><th>Action</th><th>User</th><th>Time</th></tr></thead>
+        <tbody>
+          {% for log in logs_page %}
+            <tr>
+              <td><span class="bq-badge {% if log.severity == 'error' %}bq-badge-danger{% elif log.severity == 'warning' %}bq-badge-terracotta{% else %}bq-badge-neutral{% endif %}">{{ log.severity|upper }}</span></td>
+              <td class="small fw-semibold">{{ log.module }}</td>
+              <td class="small">{{ log.action }}</td>
+              <td class="small">{{ log.user.username|default:"system" }}</td>
+              <td class="small text-muted">{{ log.created_at|date:"Y-m-d H:i:s" }}</td>
+            </tr>
+          {% empty %}
+            <tr><td colspan="5" class="text-center py-4 text-muted">No matching log records.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  {% elif tab == 'config' %}
+    <div class="bq-panel">
+      <h2 class="font-display h5 mb-3">Application Thresholds &amp; Policies</h2>
+      <form action="{% url 'administration:save_config' %}" method="post">
+        {% csrf_token %}
+        {% for s in sys_settings %}
+          <div class="row align-items-center mb-3 pb-2 border-bottom">
+            <div class="col-md-5">
+              <div class="fw-semibold small">{{ s.key }}</div>
+              <div class="text-muted" style="font-size:0.78rem;">{{ s.description }}</div>
+            </div>
+            <div class="col-md-4">
+              <input type="text" name="setting_{{ s.key }}" value="{{ s.value }}" class="form-control form-control-sm">
+            </div>
+            <div class="col-md-3 small text-muted">Type: {{ s.value_type }}</div>
+          </div>
+        {% endfor %}
+        <button type="submit" class="btn-bq-primary">Save Settings</button>
+      </form>
+    </div>
+  {% endif %}
+{% endif %}
+{% endblock %}
