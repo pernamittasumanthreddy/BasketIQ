@@ -27,7 +27,6 @@ from ml.synthetic_data import generate_synthetic_transactions_csv
 from products.models import Product, ProductCategory
 from transactions.models import Customer, Transaction, TransactionItem
 
-
 CATEGORY_PALETTE = [
     "#1b4332",
     "#2d6a4f",
