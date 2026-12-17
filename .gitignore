@@ -48,3 +48,5 @@ Thumbs.db
 .idea/
 *.log
 .tmp_vendor/
+
+ml_artifacts/
