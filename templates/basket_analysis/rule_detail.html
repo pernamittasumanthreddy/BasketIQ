@@ -1,0 +1,41 @@
+{% extends "base_app.html" %}
+{% block title %}Rule Details — BasketIQ{% endblock %}
+{% block breadcrumb %}Basket Intelligence / Rule #{{ rule.pk }}{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'basket_analysis:index' %}?run={{ rule.analysis_run_id }}" class="small text-muted">&larr; Back to Association Rules</a>
+  <h1 class="font-display h2 mt-1 mb-2">{{ rule.antecedent_names|join:" + " }} &rarr; {{ rule.consequent_names|join:" + " }}</h1>
+  <p class="lead small text-dark mb-0">{{ rule.rule_text }}</p>
+</div>
+
+<div class="bq-kpi-strip mb-4">
+  <div class="bq-kpi-cell">
+    <div class="bq-kpi-label">Support</div>
+    <div class="bq-kpi-value">{{ rule.support|floatformat:4 }}</div>
+    <div class="bq-kpi-note">Antecedent: {{ rule.antecedent_support|floatformat:4 }} | Consequent: {{ rule.consequent_support|floatformat:4 }}</div>
+  </div>
+  <div class="bq-kpi-cell">
+    <div class="bq-kpi-label">Confidence</div>
+    <div class="bq-kpi-value">{{ rule.confidence|floatformat:3 }}</div>
+    <div class="bq-kpi-note">Conditional probability P(Consequent | Antecedent)</div>
+  </div>
+  <div class="bq-kpi-cell">
+    <div class="bq-kpi-label">Lift</div>
+    <div class="bq-kpi-value">{{ rule.lift|floatformat:2 }}x</div>
+    <div class="bq-kpi-note">Strength above independent purchase rate</div>
+  </div>
+  <div class="bq-kpi-cell">
+    <div class="bq-kpi-label">Leverage / Conviction</div>
+    <div class="bq-kpi-value fs-4">{{ rule.leverage|floatformat:4 }} / {{ rule.conviction|default:"inf" }}</div>
+    <div class="bq-kpi-note">Jaccard similarity: {{ rule.jaccard|default:"—" }}</div>
+  </div>
+</div>
+
+<div class="bq-panel">
+  <h2 class="font-display h5 mb-2">Merchandising Interpretation</h2>
+  <p class="small text-muted mb-0">
+    Shoppers carrying <strong>{{ rule.antecedent_names|join:", " }}</strong> add <strong>{{ rule.consequent_names|join:", " }}</strong>
+    with a lift of <strong>{{ rule.lift|floatformat:2 }}x</strong>. Consider placing these items in adjacent displays or bundling them in weekly promotions.
+  </p>
+</div>
+{% endblock %}
