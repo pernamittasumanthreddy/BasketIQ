@@ -1,3 +1,6 @@
 from django.contrib import admin
 
-# Register your models here.
+from predictions.models import MLModelVersion, Prediction
+
+admin.site.register(MLModelVersion)
+admin.site.register(Prediction)
