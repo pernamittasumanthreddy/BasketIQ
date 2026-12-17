@@ -10,7 +10,6 @@ from core.models import Store
 from customer_segmentation.services import execute_kmeans_segmentation
 from datasets.services import generate_and_ingest_synthetic_dataset
 from predictions.services import execute_prediction_pipeline
-from recommendations.models import BusinessRecommendation
 from recommendations.services import generate_business_recommendations
 from transactions.models import Customer, Transaction
 

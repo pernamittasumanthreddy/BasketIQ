@@ -9,7 +9,7 @@ from django.db.models.functions import TruncMonth
 
 from basket_analysis.models import AssociationRule
 from core.models import AnalysisRun
-from products.models import Product, ProductCategory
+from products.models import Product
 from transactions.models import Transaction, TransactionItem
 
 

@@ -11,7 +11,7 @@ from django.db.models.functions import TruncMonth
 from basket_analysis.models import AssociationRule
 from basket_analysis.services import build_product_relationship_graph
 from core.models import AnalysisRun
-from customer_segmentation.models import CustomerCluster, CustomerSegment
+from customer_segmentation.models import CustomerCluster
 from products.models import Product
 from transactions.models import Customer, Transaction, TransactionItem
 

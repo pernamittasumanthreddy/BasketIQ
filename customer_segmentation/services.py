@@ -15,7 +15,7 @@ from core.models import ActivityLog, AnalysisRun
 from core.services import log_activity
 from customer_segmentation.models import CustomerCluster, CustomerSegment
 from ml.segmentation_engine import run_kmeans_segmentation
-from transactions.models import Customer, Transaction, TransactionItem
+from transactions.models import Transaction, TransactionItem
 
 
 def build_customer_feature_dataframe(
