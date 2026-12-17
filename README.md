@@ -77,3 +77,6 @@ basketiq/
   - [ML Methodology](docs/ml_methodology.md)
   - [REST API Reference](docs/api_reference.md)
   - [Deployment & Setup](docs/deployment_and_setup.md)
+- Re-run all ML pipelines from CLI: `python manage.py run_analytics`
+- QA & test coverage matrix: [Testing & QA](docs/testing_and_qa.md)
+- Release notes: [CHANGELOG](CHANGELOG.md)
