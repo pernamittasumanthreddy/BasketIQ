@@ -1,0 +1,95 @@
+{% extends "base_app.html" %}
+{% block title %}Reports Center — BasketIQ{% endblock %}
+{% block breadcrumb %}10. Reports{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <span class="bq-eyebrow">10 / Local Export Engine</span>
+  <h1 class="font-display h2 mb-1">Downloadable Analytics Reports</h1>
+  <p class="text-muted small mb-0">Generate CSV, styled Excel (.xlsx), or PDF packets with embedded charts and summary metrics.</p>
+</div>
+
+<div class="row g-4">
+  <div class="col-lg-5">
+    <div class="bq-panel">
+      <h2 class="font-display h5 mb-3">Generate New Report</h2>
+      <form method="post" data-loading="true" data-loading-text="Compiling metrics, charts, and report document...">
+        {% csrf_token %}
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Report Type</label>
+          <select name="report_type" class="form-select">
+            {% for val, label in report_types %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Format</label>
+          <select name="export_format" class="form-select">
+            {% for val, label in export_formats %}<option value="{{ val }}">{{ label }}</option>{% endfor %}
+          </select>
+        </div>
+        <div class="mb-3">
+          <label class="form-label small fw-semibold">Custom Report Title (Optional)</label>
+          <input type="text" name="title" class="form-control" placeholder="e.g. Q4 Merchandising Basket Review">
+        </div>
+        <div class="row g-2 mb-3">
+          <div class="col-6">
+            <label class="form-label small fw-semibold">From Date</label>
+            <input type="date" name="date_from" class="form-control form-control-sm">
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">To Date</label>
+            <input type="date" name="date_to" class="form-control form-control-sm">
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Category</label>
+            <select name="category" class="form-select form-select-sm">
+              <option value="">All Categories</option>
+              {% for c in categories %}<option value="{{ c.pk }}">{{ c.name }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="col-6">
+            <label class="form-label small fw-semibold">Store</label>
+            <select name="store" class="form-select form-select-sm">
+              <option value="">All Stores</option>
+              {% for s in stores %}<option value="{{ s.pk }}">{{ s.name }}</option>{% endfor %}
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn-bq-primary w-100 justify-content-center">Build Local Report</button>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-7">
+    <div class="bq-panel p-0 overflow-hidden">
+      <div class="px-3 py-2 border-bottom bg-light">
+        <h2 class="font-display h5 mb-0">Generated Reports Archive</h2>
+      </div>
+      <div class="table-responsive">
+        <table class="bq-table">
+          <thead><tr><th>Title</th><th>Type</th><th>Format</th><th>Size</th><th>Generated</th><th></th></tr></thead>
+          <tbody>
+            {% for r in reports %}
+              <tr>
+                <td class="fw-semibold">{{ r.title }}</td>
+                <td class="small">{{ r.get_report_type_display }}</td>
+                <td><span class="bq-badge bq-badge-forest">{{ r.export_format|upper }}</span></td>
+                <td class="small tabular-nums">{{ r.file_size_bytes|filesizeformat }}</td>
+                <td class="small text-muted">{{ r.created_at|date:"Y-m-d H:i" }}</td>
+                <td class="text-end text-nowrap">
+                  <a href="{% url 'reports:download' pk=r.pk %}" class="btn btn-sm btn-bq-outline">Download</a>
+                  <form action="{% url 'reports:delete' pk=r.pk %}" method="post" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-sm btn-link text-danger" data-confirm="Remove report '{{ r.title }}'?">Delete</button>
+                  </form>
+                </td>
+              </tr>
+            {% empty %}
+              <tr><td colspan="6" class="text-center py-4 text-muted">No reports generated yet.</td></tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
