@@ -1,0 +1,226 @@
+{% extends "base_app.html" %}
+{% block title %}Overview Dashboard — BasketIQ{% endblock %}
+{% block breadcrumb %}01. Overview{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <span class="bq-eyebrow">01 / Executive Retail Intelligence</span>
+    <h1 class="font-display h2 mb-1">Purchase Intelligence Overview</h1>
+    <p class="text-muted small mb-0">All metrics and charts are calculated live from normalized database transactions.</p>
+  </div>
+  <div class="d-flex gap-2">
+    <a href="{% url 'datasets:studio' %}" class="btn-bq-outline">Dataset Studio</a>
+    <a href="{% url 'reports:index' %}" class="btn-bq-primary">Export Reports</a>
+  </div>
+</div>
+
+<!-- Multi-dimensional Filter Bar -->
+<form method="get" class="bq-panel-parchment mb-4">
+  <div class="row g-2 align-items-end">
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">From Date</label>
+      <input type="date" name="date_from" value="{{ filters.date_from }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">To Date</label>
+      <input type="date" name="date_to" value="{{ filters.date_to }}" class="form-control form-control-sm">
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">Category</label>
+      <select name="category" class="form-select form-select-sm">
+        <option value="">All Categories</option>
+        {% for c in categories %}
+          <option value="{{ c.pk }}" {% if filters.category == c.pk|stringformat:"s" %}selected{% endif %}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">Customer Segment</label>
+      <select name="segment" class="form-select form-select-sm">
+        <option value="">All Segments</option>
+        {% for s in segments %}
+          <option value="{{ s.pk }}" {% if filters.segment == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">Store / Branch</label>
+      <select name="store" class="form-select form-select-sm">
+        <option value="">All Stores</option>
+        {% for st in stores %}
+          <option value="{{ st.pk }}" {% if filters.store == st.pk|stringformat:"s" %}selected{% endif %}>{{ st.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+    <div class="col-md-2">
+      <label class="form-label small fw-semibold mb-1">Transaction ID</label>
+      <input type="text" name="transaction_id" value="{{ filters.transaction_id }}" placeholder="e.g. TXN-100" class="form-control form-control-sm">
+    </div>
+    <div class="col-12 d-flex justify-content-end gap-2 mt-2">
+      <a href="{% url 'dashboard:overview' %}" class="btn btn-sm btn-bq-outline">Reset Filters</a>
+      <button type="submit" class="btn btn-sm btn-bq-primary">Apply Filters</button>
+    </div>
+  </div>
+</form>
+
+{% if not metrics.has_data %}
+  <div class="bq-panel text-center py-5">
+    <h2 class="font-display h4 mb-2">No Transactions Match These Criteria</h2>
+    <p class="text-muted small mb-3">Upload a transaction CSV or generate synthetic demonstration data in Dataset Studio.</p>
+    <a href="{% url 'datasets:studio' %}" class="btn-bq-primary">Go to Dataset Studio</a>
+  </div>
+{% else %}
+  <!-- Editorial KPI Strip -->
+  <div class="bq-kpi-strip mb-4">
+    <div class="bq-kpi-cell">
+      <div class="bq-kpi-label">Total Baskets</div>
+      <div class="bq-kpi-value">{{ metrics.kpis.total_transactions }}</div>
+      <div class="bq-kpi-note">Total Revenue: ${{ metrics.kpis.total_revenue|floatformat:2 }}</div>
+    </div>
+    <div class="bq-kpi-cell">
+      <div class="bq-kpi-label">Active Customers</div>
+      <div class="bq-kpi-value">{{ metrics.kpis.total_customers }}</div>
+      <div class="bq-kpi-note">{{ metrics.kpis.repeat_customers }} repeat buyers ({{ metrics.kpis.retention_rate_pct }}%)</div>
+    </div>
+    <div class="bq-kpi-cell">
+      <div class="bq-kpi-label">Distinct SKUs</div>
+      <div class="bq-kpi-value">{{ metrics.kpis.total_products }}</div>
+      <div class="bq-kpi-note">Top SKU: {{ metrics.kpis.most_purchased_product }}</div>
+    </div>
+    <div class="bq-kpi-cell">
+      <div class="bq-kpi-label">Avg Basket Value</div>
+      <div class="bq-kpi-value">${{ metrics.kpis.avg_basket_value|floatformat:2 }}</div>
+      <div class="bq-kpi-note">Avg {{ metrics.kpis.avg_items_per_basket }} items / basket</div>
+    </div>
+  </div>
+
+  <div class="bq-panel-parchment mb-4 d-flex flex-wrap justify-content-between align-items-center gap-2">
+    <div>
+      <span class="bq-eyebrow">Lead Product Combination</span>
+      <div class="fw-semibold text-dark">{{ metrics.kpis.top_combination }}</div>
+    </div>
+    <a href="{% url 'basket_analysis:index' %}" class="btn btn-sm btn-bq-outline">Inspect All Rules &rarr;</a>
+  </div>
+
+  <!-- Charts Row 1 -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-8">
+      <div class="bq-panel h-100">
+        <div class="d-flex justify-content-between align-items-center mb-3">
+          <h2 class="font-display h5 mb-0">Monthly Sales Trend</h2>
+          <span class="bq-badge bq-badge-forest">Revenue ($)</span>
+        </div>
+        <div style="height:270px;"><canvas id="chartMonthlySales"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-4">
+      <div class="bq-panel h-100">
+        <h2 class="font-display h5 mb-3">Category Revenue Share</h2>
+        <div style="height:270px;"><canvas id="chartCategoryDist"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 2 -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="bq-panel h-100">
+        <h2 class="font-display h5 mb-3">Top-Selling Products (Units)</h2>
+        <div style="height:260px;"><canvas id="chartTopProducts"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bq-panel h-100">
+        <h2 class="font-display h5 mb-3">Purchase Frequency Distribution</h2>
+        <div style="height:260px;"><canvas id="chartPurchaseFreq"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Row 3 -->
+  <div class="row g-4 mb-4">
+    <div class="col-lg-6">
+      <div class="bq-panel h-100">
+        <h2 class="font-display h5 mb-3">Customer Segment Distribution</h2>
+        <div style="height:250px;"><canvas id="chartSegmentDist"></canvas></div>
+      </div>
+    </div>
+    <div class="col-lg-6">
+      <div class="bq-panel h-100">
+        <h2 class="font-display h5 mb-3">Basket Size Distribution</h2>
+        <div style="height:250px;"><canvas id="chartBasketSize"></canvas></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Product Association Network -->
+  <div class="bq-panel">
+    <div class="d-flex justify-content-between align-items-center mb-3">
+      <div>
+        <h2 class="font-display h5 mb-0">Product Association Network Snapshot</h2>
+        <div class="small text-muted">Click any node to inspect complementary items in Product Relationships.</div>
+      </div>
+      <a href="{% url 'basket_analysis:relationships' %}" class="btn btn-sm btn-bq-outline">Full Relationship Explorer</a>
+    </div>
+    <div id="overviewNetworkGraph"></div>
+  </div>
+{% endif %}
+{% endblock %}
+
+{% block extra_js %}
+{% if metrics.has_data %}
+<script>
+(function () {
+  const charts = {{ charts_json|safe }};
+  window.BasketCharts.renderLine(
+    "chartMonthlySales",
+    charts.monthly_sales.map(function (m) { return m.month; }),
+    charts.monthly_sales.map(function (m) { return m.revenue; }),
+    "Monthly Sales ($)"
+  );
+  window.BasketCharts.renderDoughnut(
+    "chartCategoryDist",
+    charts.category_distribution.map(function (c) { return c.category; }),
+    charts.category_distribution.map(function (c) { return c.revenue; }),
+    charts.category_distribution.map(function (c) { return c.color; })
+  );
+  window.BasketCharts.renderBar(
+    "chartTopProducts",
+    charts.top_products.map(function (p) { return p.name; }),
+    charts.top_products.map(function (p) { return p.units; }),
+    "Units Sold",
+    true
+  );
+  window.BasketCharts.renderBar(
+    "chartPurchaseFreq",
+    charts.purchase_frequency.map(function (b) { return b.bucket + " orders"; }),
+    charts.purchase_frequency.map(function (b) { return b.customers; }),
+    "Customers",
+    false,
+    "#bc6c25"
+  );
+  if (charts.segment_distribution && charts.segment_distribution.length) {
+    window.BasketCharts.renderDoughnut(
+      "chartSegmentDist",
+      charts.segment_distribution.map(function (s) { return s.segment; }),
+      charts.segment_distribution.map(function (s) { return s.count; }),
+      charts.segment_distribution.map(function (s) { return s.color; })
+    );
+  } else {
+    window.BasketCharts.renderDoughnut("chartSegmentDist", ["Run K-Means"], [1], ["#ded6c5"]);
+  }
+  window.BasketCharts.renderBar(
+    "chartBasketSize",
+    charts.basket_size_distribution.map(function (b) { return b.size; }),
+    charts.basket_size_distribution.map(function (b) { return b.baskets; }),
+    "Baskets",
+    false,
+    "#163a2c"
+  );
+  window.BasketNetworkGraph.render("overviewNetworkGraph", charts.association_network, function (sku) {
+    window.location.href = "{% url 'basket_analysis:relationships' %}?product=" + encodeURIComponent(sku);
+  });
+})();
+</script>
+{% endif %}
+{% endblock %}
