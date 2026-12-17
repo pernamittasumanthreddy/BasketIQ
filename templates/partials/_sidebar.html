@@ -1,0 +1,28 @@
+<aside id="bqSidebar" class="bq-sidebar" aria-label="Primary Workspace Navigation">
+  <div class="bq-sidebar-brand">
+    <a href="{% url 'core:landing' %}" class="bq-brand-mark">
+      <span class="bq-brand-dot"></span>
+      <span class="bq-brand-text">BasketIQ</span>
+    </a>
+    <button id="bqSidebarToggle" type="button" class="btn btn-sm text-light border-0 p-1 d-none d-lg-inline-flex" title="Collapse sidebar" aria-label="Toggle sidebar">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="15 18 9 12 15 6"/></svg>
+    </button>
+  </div>
+
+  <nav class="bq-sidebar-nav">
+    {% for item in sidebar_nav_items %}
+      <a href="{% url item.url_name %}" class="bq-nav-link {% if item.is_active %}active{% endif %}" title="{{ item.num }}. {{ item.label }}">
+        <span class="bq-nav-num">{{ item.num }}</span>
+        <span class="d-inline-flex align-items-center">{% include "partials/_icons.html" with name=item.icon %}</span>
+        <span class="bq-nav-label">{{ item.label }}</span>
+      </a>
+    {% endfor %}
+  </nav>
+
+  <div class="bq-sidebar-footer">
+    <div class="bq-sidebar-foot-meta">
+      <div class="fw-semibold text-white">Local Intelligence Engine</div>
+      <div>Mlxtend Apriori &bull; Scikit-Learn</div>
+    </div>
+  </div>
+</aside>
