@@ -1,0 +1,4 @@
+transaction_id,customer_id,transaction_date,product_id,product_name,category,quantity,unit_price,total_price,store_code,store_name,payment_method
+TXN-9001,CUST-101,2026-11-01 10:15:00,SKU-101,Artisan Sourdough Bread,Dairy & Bakery,1,5.50,5.50,STR-01,Downtown Flagship,Card
+TXN-9001,CUST-101,2026-11-01 10:15:00,SKU-102,Cultured Sea Salt Butter,Dairy & Bakery,1,4.80,4.80,STR-01,Downtown Flagship,Card
+TXN-9002,CUST-102,2026-11-01 11:40:00,SKU-301,Ethiopian Roast Coffee,Pantry & Beverages,2,12.90,25.80,STR-02,Westside Market,Mobile Pay
