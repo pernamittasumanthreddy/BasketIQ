@@ -1,0 +1,72 @@
+{% extends "base_app.html" %}
+{% block title %}Business Insights — BasketIQ{% endblock %}
+{% block breadcrumb %}09. Business Insights{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-end gap-3 mb-4">
+  <div>
+    <span class="bq-eyebrow">09 / Evidence-Backed Decision Support</span>
+    <h1 class="font-display h2 mb-1">Business Recommendations</h1>
+    <p class="text-muted small mb-0">Synthesized directly from Apriori rules, K-Means cohorts, prediction probabilities, and MoM SKU volume shifts.</p>
+  </div>
+  <form method="post" data-loading="true" data-loading-text="Synthesizing ML-backed retail recommendations...">
+    {% csrf_token %}
+    <input type="hidden" name="action" value="generate">
+    <button type="submit" class="btn-bq-primary">Refresh Recommendations</button>
+  </form>
+</div>
+
+<div class="d-flex flex-wrap gap-2 mb-4">
+  <a href="{% url 'recommendations:index' %}" class="btn btn-sm {% if not selected_type %}btn-bq-primary{% else %}btn-bq-outline{% endif %}">All Insights</a>
+  {% for code, label in type_choices %}
+    <a href="?type={{ code }}" class="btn btn-sm {% if selected_type == code %}btn-bq-primary{% else %}btn-bq-outline{% endif %}">{{ label }}</a>
+  {% endfor %}
+</div>
+
+<div class="row g-4">
+  {% for rec in recommendations %}
+    <div class="col-lg-6">
+      <div class="bq-panel h-100 d-flex flex-column justify-content-between">
+        <div>
+          <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+            <span class="bq-badge bq-badge-terracotta">{{ rec.get_category_type_display }}</span>
+            <span class="bq-badge {% if rec.evidence_label == 'Strong Evidence' %}bq-badge-forest{% else %}bq-badge-neutral{% endif %}">
+              {{ rec.evidence_label }} ({{ rec.evidence_score|floatformat:2 }})
+            </span>
+          </div>
+          <h2 class="font-display h5 mb-2">{{ rec.title }}</h2>
+          <p class="small text-dark mb-2"><strong>Supporting Evidence:</strong> {{ rec.reason }}</p>
+          <p class="small text-muted mb-3"><strong>Operational Benefit:</strong> {{ rec.expected_benefit }}</p>
+
+          <div class="p-2 rounded-1 small mb-3" style="background:var(--bq-parchment);">
+            {% for k, v in rec.supporting_data.items %}
+              <span class="me-3"><strong>{{ k }}:</strong> {{ v }}</span>
+            {% endfor %}
+          </div>
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center pt-2 border-top gap-2">
+          <div class="small">
+            {% for p in rec.related_products.all %}
+              <a href="{% url 'basket_analysis:relationships' %}?product={{ p.product_code }}" class="bq-badge bq-badge-neutral me-1">{{ p.name }}</a>
+            {% endfor %}
+            {% if rec.related_segment %}
+              <a href="{% url 'customer_segmentation:index' %}?segment={{ rec.related_segment.pk }}" class="bq-badge bq-badge-forest">{{ rec.related_segment.name }}</a>
+            {% endif %}
+          </div>
+          <form action="{% url 'recommendations:dismiss' pk=rec.pk %}" method="post">
+            {% csrf_token %}
+            <button type="submit" class="btn btn-sm btn-link text-muted p-0">Archive</button>
+          </form>
+        </div>
+      </div>
+    </div>
+  {% empty %}
+    <div class="col-12">
+      <div class="bq-panel text-center py-5">
+        <h2 class="font-display h4">No Recommendations Synthesized Yet</h2>
+        <p class="text-muted small mb-3">Click "Refresh Recommendations" after running Apriori or K-Means on your imported transactions.</p>
+      </div>
+    </div>
+  {% endfor %}
+</div>
+{% endblock %}
