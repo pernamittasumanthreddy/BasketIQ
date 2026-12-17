@@ -8,9 +8,12 @@ from pathlib import Path
 from typing import Any
 
 import matplotlib
+
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 import openpyxl
+from django.conf import settings
+from django.utils import timezone
 from openpyxl.styles import Font, PatternFill
 from reportlab.lib import colors
 from reportlab.lib.pagesizes import letter
@@ -18,9 +21,6 @@ from reportlab.lib.styles import ParagraphStyle, getSampleStyleSheet
 from reportlab.lib.units import inch
 from reportlab.platypus import Image as RLImage
 from reportlab.platypus import Paragraph, SimpleDocTemplate, Spacer, Table, TableStyle
-
-from django.conf import settings
-from django.utils import timezone
 
 from basket_analysis.models import AssociationRule, FrequentItemset
 from core.models import AnalysisRun
