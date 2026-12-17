@@ -50,3 +50,8 @@ ruff check .
 ```bash
 python -m ml.train_cli sample_datasets/synthetic_retail_transactions_seed42.csv
 ```
+
+## 8. Re-run ML Pipelines via Management Command
+```bash
+python manage.py run_analytics --min-support 0.025 --min-confidence 0.25 --clusters 4
+```
