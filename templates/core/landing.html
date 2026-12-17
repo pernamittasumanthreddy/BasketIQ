@@ -1,0 +1,437 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}BasketIQ — Understand Every Basket. Discover Every Opportunity.{% endblock %}
+{% block body %}
+<!-- Editorial Landing Navigation -->
+<nav class="bq-landing-nav py-3">
+  <div class="container d-flex align-items-center justify-content-between">
+    <a href="{% url 'core:landing' %}" class="d-flex align-items-center gap-2 text-decoration-none">
+      <span class="bq-brand-dot"></span>
+      <span class="font-display fs-4 fw-bold text-dark">BasketIQ</span>
+    </a>
+    <div class="d-none d-md-flex align-items-center gap-4 small fw-semibold">
+      <a href="#introduction">Overview</a>
+      <a href="#how-it-works">Methodology</a>
+      <a href="#apriori">Apriori Mining</a>
+      <a href="#segmentation">Segmentation</a>
+      <a href="#preview">Analytics Preview</a>
+    </div>
+    <div class="d-flex align-items-center gap-2">
+      {% if user.is_authenticated %}
+        <a href="{% url 'dashboard:overview' %}" class="btn-bq-primary">Open Workspace</a>
+      {% else %}
+        <a href="{% url 'accounts:login' %}" class="btn-bq-outline">Sign In</a>
+        <a href="{% url 'accounts:register' %}" class="btn-bq-primary">Get Started</a>
+      {% endif %}
+    </div>
+  </div>
+</nav>
+
+<!-- 1. Hero Section -->
+<section class="bq-hero">
+  <img src="{% static 'images/hero-grocery.jpg' %}" alt="Fresh groceries and shopping baskets in modern retail market" class="bq-hero-bg">
+  <div class="bq-hero-overlay"></div>
+  <div class="container">
+    <div class="bq-hero-content gs-hero">
+      <span class="bq-eyebrow text-warning mb-3">BasketIQ Retail Intelligence Platform</span>
+      <h1 class="bq-hero-title">Every Basket Tells a Story.</h1>
+      <p class="lead mb-4" style="max-width:640px; color:#ede6d8;">
+        Turn everyday transactions into powerful purchasing insights. Understand what customers buy,
+        when they buy, and what they are likely to purchase next.
+      </p>
+      <div class="d-flex flex-wrap gap-3">
+        <a href="{% url 'dashboard:overview' %}" class="btn-bq-accent btn-lg">Explore Analytics</a>
+        <a href="#introduction" class="btn btn-outline-light px-4 py-2 fw-semibold">Discover BasketIQ</a>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 2. Introduction to BasketIQ -->
+<section id="introduction" class="bq-editorial-section">
+  <div class="container">
+    <div class="row align-items-center g-5 gs-reveal">
+      <div class="col-lg-6">
+        <span class="bq-eyebrow mb-2">01 / Purchase Intelligence</span>
+        <h2 class="font-display display-5 mb-3">Understand Every Basket.<br>Discover Every Opportunity.</h2>
+        <p class="text-muted mb-4">
+          Retail receipts hold far more than total revenue. Inside every shopping basket are hidden product
+          affinities, replenishment rhythms, and distinct customer habits. BasketIQ transforms raw POS CSV exports
+          into audited database records, Apriori association rules, K-Means RFM segments, and temporal purchase forecasts—running
+          entirely inside your own Python &amp; Django stack.
+        </p>
+        <div class="bq-kpi-strip">
+          <div class="bq-kpi-cell">
+            <div class="bq-kpi-label">Indexed Baskets</div>
+            <div class="bq-kpi-value js-counter" data-target="{{ stats.transactions|default:1176 }}">0</div>
+            <div class="bq-kpi-note">Validated DB records</div>
+          </div>
+          <div class="bq-kpi-cell">
+            <div class="bq-kpi-label">Shopper Profiles</div>
+            <div class="bq-kpi-value js-counter" data-target="{{ stats.customers|default:160 }}">0</div>
+            <div class="bq-kpi-note">RFM behavioral snapshots</div>
+          </div>
+          <div class="bq-kpi-cell">
+            <div class="bq-kpi-label">Mined Rules</div>
+            <div class="bq-kpi-value js-counter" data-target="{{ stats.rules|default:240 }}">0</div>
+            <div class="bq-kpi-note">Mlxtend Apriori insights</div>
+          </div>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="bq-panel p-2">
+          <img src="{% static 'images/editorial-retail.jpg' %}" alt="Curated specialty grocery counter" class="img-fluid w-100" style="max-height:430px; object-fit:cover;">
+          <div class="d-flex justify-content-between align-items-center pt-2 px-1 small text-muted">
+            <span>Specialty Retail Basket Telemetry</span>
+            <span class="fw-semibold text-dark">Zero External APIs</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 3. How Market Basket Analysis Works -->
+<section id="how-it-works" class="bq-editorial-section" style="background-color: var(--bq-parchment);">
+  <div class="container gs-reveal">
+    <div class="row mb-4">
+      <div class="col-lg-7">
+        <span class="bq-eyebrow mb-2">02 / Methodology</span>
+        <h2 class="font-display h1">How Market Basket Analysis Works</h2>
+      </div>
+      <div class="col-lg-5 d-flex align-items-end">
+        <p class="text-muted mb-0">From messy point-of-sale CSV rows to statistical co-occurrence intelligence in three transparent stages.</p>
+      </div>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="bq-step-card">
+          <span class="bq-eyebrow mb-2">Step 01</span>
+          <h3 class="font-display h4 mb-2">Clean &amp; Normalize Baskets</h3>
+          <p class="small text-muted mb-0">Dataset Studio validates dates, quantities, SKU codes, and duplicate lines without silently discarding anomalies, then builds normalized transaction tables.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bq-step-card">
+          <span class="bq-eyebrow mb-2">Step 02</span>
+          <h3 class="font-display h4 mb-2">One-Hot Matrix &amp; Apriori</h3>
+          <p class="small text-muted mb-0">Transactions are encoded into a boolean item matrix via Mlxtend. Apriori discovers frequent itemsets meeting your exact minimum support threshold.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bq-step-card">
+          <span class="bq-eyebrow mb-2">Step 03</span>
+          <h3 class="font-display h4 mb-2">Rank &amp; Operationalize Rules</h3>
+          <p class="small text-muted mb-0">Rules are scored by confidence, lift, leverage, and conviction, powering interactive relationship graphs, bundle recommendations, and PDF/Excel reports.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 4. Key Features -->
+<section class="bq-editorial-section">
+  <div class="container gs-reveal">
+    <span class="bq-eyebrow mb-2">03 / Platform Capabilities</span>
+    <h2 class="font-display h1 mb-4">Built for Merchandising &amp; Analytics Teams</h2>
+    <div class="row g-4">
+      <div class="col-md-6 col-lg-3">
+        <div class="bq-panel h-100">
+          <div class="mb-2 text-success">{% include "partials/_icons.html" with name="datasets" %}</div>
+          <h3 class="font-display h5">Dataset Studio</h3>
+          <p class="small text-muted mb-0">Column mapping, missing/duplicate detection, line-level error reports, cleaned CSV exports, and synthetic generator.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bq-panel h-100">
+          <div class="mb-2 text-success">{% include "partials/_icons.html" with name="apriori" %}</div>
+          <h3 class="font-display h5">Basket Intelligence</h3>
+          <p class="small text-muted mb-0">Real Mlxtend Apriori with tunable support, confidence, lift, itemset length, and side-by-side rule comparison.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bq-panel h-100">
+          <div class="mb-2 text-success">{% include "partials/_icons.html" with name="segments" %}</div>
+          <h3 class="font-display h5">K-Means RFM Clusters</h3>
+          <p class="small text-muted mb-0">Standardized RFM + basket-size clustering with dynamic statistical segment naming and silhouette evaluation.</p>
+        </div>
+      </div>
+      <div class="col-md-6 col-lg-3">
+        <div class="bq-panel h-100">
+          <div class="mb-2 text-success">{% include "partials/_icons.html" with name="predictions" %}</div>
+          <h3 class="font-display h5">Temporal Predictions</h3>
+          <p class="small text-muted mb-0">Date-cutoff training prevents leakage when estimating repeat probability, 30-day frequency, and churn risk.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 5. Association Rule Mining Explanation -->
+<section id="apriori" class="bq-editorial-section" style="background-color:#fbf7ed;">
+  <div class="container gs-reveal">
+    <div class="row g-5 align-items-start">
+      <div class="col-lg-5">
+        <span class="bq-eyebrow mb-2">04 / Association Rule Mining</span>
+        <h2 class="font-display h1 mb-3">Plain-Language Metrics Behind Every Rule</h2>
+        <p class="text-muted">Every association rule in BasketIQ translates mathematical co-occurrence into merchandising clarity:</p>
+        <dl class="small mt-3">
+          <dt class="text-dark">Support</dt>
+          <dd class="text-muted mb-2">How often items appear together across all retail baskets.</dd>
+          <dt class="text-dark">Confidence</dt>
+          <dd class="text-muted mb-2">Probability a shopper adds item B given they already picked item A.</dd>
+          <dt class="text-dark">Lift (&gt; 1.0)</dt>
+          <dd class="text-muted mb-2">How much more likely A and B are bought together compared to pure chance.</dd>
+          <dt class="text-dark">Leverage &amp; Conviction</dt>
+          <dd class="text-muted mb-0">Measures excess co-occurrence volume and directional rule dependency.</dd>
+        </dl>
+      </div>
+      <div class="col-lg-7">
+        <div class="bq-panel">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <h3 class="font-display h5 mb-0">Observed Association Examples</h3>
+            <span class="bq-badge bq-badge-forest">DB Live Output</span>
+          </div>
+          {% if sample_rules %}
+            {% for r in sample_rules %}
+              <div class="p-3 mb-2 border rounded-1" style="background:#faf7f0;">
+                <div class="fw-semibold text-dark">{{ r.rule_text }}</div>
+                <div class="small text-muted mt-1 tabular-nums">
+                  Support: {{ r.support|floatformat:3 }} &bull; Confidence: {{ r.confidence|floatformat:2 }} &bull; Lift: <strong>{{ r.lift|floatformat:2 }}x</strong>
+                </div>
+              </div>
+            {% endfor %}
+          {% else %}
+            <div class="p-3 mb-2 border rounded-1" style="background:#faf7f0;">
+              <div class="fw-semibold">Import a transaction CSV or run synthetic seed data to display live mined rules here.</div>
+              <div class="small text-muted mt-1">All rules on this platform are mined directly from database baskets.</div>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 6. Customer Segmentation Explanation -->
+<section id="segmentation" class="bq-editorial-section">
+  <div class="container gs-reveal">
+    <span class="bq-eyebrow mb-2">05 / Customer Segmentation</span>
+    <h2 class="font-display h1 mb-4">K-Means RFM &amp; Basket Behavior Clustering</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="bq-panel-parchment h-100">
+          <h3 class="font-display h5">Standardized Feature Space</h3>
+          <p class="small text-muted mb-0">Recency, Frequency, Monetary value, average basket size, monthly purchase cadence, and category diversity are Z-score standardized before clustering.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bq-panel-parchment h-100">
+          <h3 class="font-display h5">Statistical Cluster Naming</h3>
+          <p class="small text-muted mb-0">Rather than stamping blind labels, BasketIQ inspects each centroid against population quartiles to characterize Champions, Loyal, Emerging, or At-Risk cohorts.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bq-panel-parchment h-100">
+          <h3 class="font-display h5">Actionable Retention Lists</h3>
+          <p class="small text-muted mb-0">Inspect individual shopper histories, compare cluster averages side by side, and export customer lists to CSV or PDF reports.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 7. Business Insights & Benefits -->
+<section class="bq-editorial-section" style="background-color: var(--bq-forest); color: var(--bq-ivory-soft);">
+  <div class="container gs-reveal">
+    <div class="row g-4 align-items-center">
+      <div class="col-lg-5">
+        <span class="bq-eyebrow text-warning mb-2">06 / Business Value</span>
+        <h2 class="font-display h1 text-white">Decisions Grounded in Observed Data</h2>
+        <p class="opacity-75 mb-0">Every recommendation cites exact supporting support, confidence, lift, cluster metrics, or month-over-month unit shifts—never fabricated revenue promises.</p>
+      </div>
+      <div class="col-lg-7">
+        <div class="row g-3">
+          <div class="col-sm-6">
+            <div class="p-3 border border-secondary rounded-1">
+              <div class="fw-bold text-warning small text-uppercase">Bundle Pricing</div>
+              <div class="small mt-1 opacity-75">Pair high-lift complements into weekly promotional combos.</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border border-secondary rounded-1">
+              <div class="fw-bold text-warning small text-uppercase">Aisle Adjacency</div>
+              <div class="small mt-1 opacity-75">Place complementary staples closer together to reduce friction.</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border border-secondary rounded-1">
+              <div class="fw-bold text-warning small text-uppercase">Proactive Retention</div>
+              <div class="small mt-1 opacity-75">Flag decreasing purchase cadence before shoppers lapse entirely.</div>
+            </div>
+          </div>
+          <div class="col-sm-6">
+            <div class="p-3 border border-secondary rounded-1">
+              <div class="fw-bold text-warning small text-uppercase">Executive Reporting</div>
+              <div class="small mt-1 opacity-75">Generate PDF, Excel, and CSV reports with embedded charts in one click.</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 8. Analytics Preview Section -->
+<section id="preview" class="bq-editorial-section">
+  <div class="container gs-reveal">
+    <div class="d-flex flex-wrap justify-content-between align-items-end mb-4 gap-2">
+      <div>
+        <span class="bq-eyebrow mb-2">07 / Live Analytics Preview</span>
+        <h2 class="font-display h1 mb-0">Interactive Retail Telemetry</h2>
+      </div>
+      <a href="{% url 'dashboard:overview' %}" class="btn-bq-primary">Open Full Dashboard &rarr;</a>
+    </div>
+    <div class="row g-4">
+      <div class="col-lg-7">
+        <div class="bq-panel">
+          <h3 class="font-display h5 mb-3">Monthly Revenue Trajectory</h3>
+          <div style="height:260px;"><canvas id="landingPreviewSales"></canvas></div>
+        </div>
+      </div>
+      <div class="col-lg-5">
+        <div class="bq-panel">
+          <h3 class="font-display h5 mb-3">Category Revenue Share</h3>
+          <div style="height:260px;"><canvas id="landingPreviewCats"></canvas></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 9. Interface Architecture Showcase -->
+<section class="bq-editorial-section" style="background-color: var(--bq-parchment);">
+  <div class="container gs-reveal">
+    <span class="bq-eyebrow mb-2">08 / Workspace Tour</span>
+    <h2 class="font-display h1 mb-4">Eleven Purpose-Built Analytical Modules</h2>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="bq-panel h-100">
+          <div class="small text-muted fw-bold mb-1">04 &bull; BASKET INTELLIGENCE</div>
+          <h3 class="font-display h5">Interactive Rule Comparator</h3>
+          <p class="small text-muted mb-2">Search, sort, and compare up to four association rules side by side with clear business explanations.</p>
+          <a href="{% url 'basket_analysis:index' %}" class="small fw-semibold">Launch Basket Intelligence &rarr;</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bq-panel h-100">
+          <div class="small text-muted fw-bold mb-1">05 &bull; PRODUCT RELATIONSHIPS</div>
+          <h3 class="font-display h5">Co-Purchase Network Graph</h3>
+          <p class="small text-muted mb-2">Click any SKU node to inspect complementary items and cross-category association matrices.</p>
+          <a href="{% url 'basket_analysis:relationships' %}" class="small fw-semibold">Explore Relationships &rarr;</a>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="bq-panel h-100">
+          <div class="small text-muted fw-bold mb-1">10 &bull; REPORTS CENTER</div>
+          <h3 class="font-display h5">PDF, Excel &amp; CSV Exports</h3>
+          <p class="small text-muted mb-2">Download filtered executive packets formatted with summary KPIs, embedded charts, and tables.</p>
+          <a href="{% url 'reports:index' %}" class="small fw-semibold">Generate Reports &rarr;</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 10. Editorial Footer -->
+<footer class="py-5" style="background-color:#132d22; color:#cdd8d1;">
+  <div class="container">
+    <div class="row g-4 align-items-center">
+      <div class="col-md-6">
+        <div class="font-display fs-4 text-white fw-bold">BasketIQ</div>
+        <div class="small mt-1">Understand Every Basket. Discover Every Opportunity.</div>
+        <div class="small opacity-75 mt-2">Local-first retail intelligence built with Django, DRF, Pandas, Scikit-learn, and Mlxtend.</div>
+      </div>
+      <div class="col-md-6 text-md-end small">
+        <div class="d-flex flex-wrap justify-content-md-end gap-3 mb-2">
+          <a href="{% url 'dashboard:overview' %}" class="text-light">Dashboard</a>
+          <a href="{% url 'datasets:studio' %}" class="text-light">Dataset Studio</a>
+          <a href="{% url 'basket_analysis:index' %}" class="text-light">Apriori Engine</a>
+          <a href="{% url 'accounts:login' %}" class="text-light">Sign In</a>
+        </div>
+        <div class="opacity-75">&copy; 2026 BasketIQ Analytics Platform &bull; 100% Local Processing</div>
+      </div>
+    </div>
+  </div>
+</footer>
+{% endblock %}
+
+{% block extra_js %}
+<script>
+(function () {
+  const reduced = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (!reduced && typeof gsap !== "undefined") {
+    if (typeof ScrollTrigger !== "undefined") {
+      gsap.registerPlugin(ScrollTrigger);
+    }
+    gsap.from(".gs-hero > *", { y: 24, opacity: 0, duration: 0.75, stagger: 0.12, ease: "power2.out" });
+    document.querySelectorAll(".gs-reveal").forEach(function (sec) {
+      gsap.from(sec, {
+        y: 26,
+        opacity: 0,
+        duration: 0.7,
+        ease: "power2.out",
+        scrollTrigger: { trigger: sec, start: "top 84%", once: true }
+      });
+    });
+  }
+
+  // Numerical counters
+  document.querySelectorAll(".js-counter").forEach(function (el) {
+    const target = parseInt(el.dataset.target || "0", 10);
+    if (reduced) { el.textContent = target.toLocaleString(); return; }
+    let current = 0;
+    const step = Math.max(1, Math.ceil(target / 35));
+    const timer = setInterval(function () {
+      current += step;
+      if (current >= target) {
+        el.textContent = target.toLocaleString();
+        clearInterval(timer);
+      } else {
+        el.textContent = current.toLocaleString();
+      }
+    }, 25);
+  });
+
+  // Preview charts from live DB payload (if populated)
+  const raw = {{ preview_charts_json|safe }};
+  if (raw && raw.monthly_sales && raw.monthly_sales.length) {
+    window.BasketCharts.renderLine(
+      "landingPreviewSales",
+      raw.monthly_sales.map(function (m) { return m.month; }),
+      raw.monthly_sales.map(function (m) { return m.revenue; }),
+      "Monthly Revenue ($)"
+    );
+    window.BasketCharts.renderDoughnut(
+      "landingPreviewCats",
+      raw.category_distribution.map(function (c) { return c.category; }),
+      raw.category_distribution.map(function (c) { return c.revenue; }),
+      raw.category_distribution.map(function (c) { return c.color; })
+    );
+  } else {
+    window.BasketCharts.renderLine(
+      "landingPreviewSales",
+      ["Month 1", "Month 2", "Month 3", "Month 4", "Month 5"],
+      [0, 0, 0, 0, 0],
+      "Import Data to Populate"
+    );
+    window.BasketCharts.renderDoughnut(
+      "landingPreviewCats",
+      ["Awaiting Dataset"],
+      [1],
+      ["#ded6c5"]
+    );
+  }
+})();
+</script>
+{% endblock %}
