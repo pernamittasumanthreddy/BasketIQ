@@ -1,0 +1,19 @@
+[project]
+name = "basketiq"
+version = "1.0.0"
+description = "BasketIQ - Customer Purchase Intelligence and Market Basket Analytics Platform"
+readme = "README.md"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+DJANGO_SETTINGS_MODULE = "basketiq.settings"
+python_files = ["tests.py", "test_*.py", "*_tests.py"]
+addopts = "-v --tb=short"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "W"]
+ignore = ["E501"]
