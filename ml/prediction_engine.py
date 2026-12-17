@@ -6,7 +6,6 @@ targets strictly after the cutoff before scoring current customer behavior.
 
 from __future__ import annotations
 
-from collections import Counter, defaultdict
 from datetime import timedelta
 from pathlib import Path
 from typing import Any
