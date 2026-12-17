@@ -2,10 +2,12 @@
 
 import os
 from pathlib import Path
+
 from dotenv import load_dotenv
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
+os.environ.setdefault("LOKY_MAX_CPU_COUNT", "4")
 
 SECRET_KEY = os.environ.get(
     "DJANGO_SECRET_KEY",
@@ -128,7 +130,11 @@ SESSION_COOKIE_AGE = 60 * 60 * 24 * 7
 DATA_UPLOAD_MAX_MEMORY_SIZE = 26214400  # 25 MB
 FILE_UPLOAD_MAX_MEMORY_SIZE = 26214400  # 25 MB
 
-EMAIL_BACKEND = "django.core.mail.backends.console.EmailBackend"
+MAILERS = {
+    "default": {
+        "BACKEND": "django.core.mail.backends.console.EmailBackend",
+    }
+}
 DEFAULT_FROM_EMAIL = "noreply@basketiq.local"
 
 REST_FRAMEWORK = {
