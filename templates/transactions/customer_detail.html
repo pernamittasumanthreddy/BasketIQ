@@ -1,0 +1,58 @@
+{% extends "base_app.html" %}
+{% block title %}Customer {{ customer.customer_code }} — BasketIQ{% endblock %}
+{% block breadcrumb %}Customer / {{ customer.customer_code }}{% endblock %}
+{% block content %}
+<div class="mb-4">
+  <a href="{% url 'transactions:list' %}" class="small text-muted">&larr; Back to Transactions</a>
+  <h1 class="font-display h2 mt-1 mb-0">Shopper Profile: {{ customer.customer_code }}</h1>
+</div>
+
+<div class="bq-kpi-strip mb-4">
+  <div class="bq-kpi-cell">
+    <div class="bq-kpi-label">Total Baskets</div>
+    <div class="bq-kpi-value">{{ stats.total_baskets|default:0 }}</div>
+  </div>
+  <div class="bq-kpi-cell">
+    <div class="bq-kpi-label">Cumulative Spend</div>
+    <div class="bq-kpi-value">${{ stats.total_spend|default:0|floatformat:2 }}</div>
+  </div>
+  <div class="bq-kpi-cell">
+    <div class="bq-kpi-label">Assigned Segment</div>
+    <div class="bq-kpi-value fs-5">{{ latest_cluster.segment.name|default:"Not Segmented" }}</div>
+  </div>
+  <div class="bq-kpi-cell">
+    <div class="bq-kpi-label">Repeat Probability</div>
+    <div class="bq-kpi-value fs-4">
+      {% if latest_pred %}{{ latest_pred.repeat_purchase_probability|floatformat:2 }}{% else %}N/A{% endif %}
+    </div>
+    {% if latest_pred %}<div class="bq-kpi-note">Likely Category: {{ latest_pred.predicted_top_category }}</div>{% endif %}
+  </div>
+</div>
+
+<div class="bq-panel p-0 overflow-hidden">
+  <table class="bq-table">
+    <thead>
+      <tr>
+        <th>Transaction</th>
+        <th>Date</th>
+        <th>Store</th>
+        <th>Items</th>
+        <th>Total</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for t in transactions %}
+        <tr>
+          <td><a href="{% url 'transactions:detail' pk=t.pk %}" class="fw-semibold">{{ t.transaction_code }}</a></td>
+          <td class="small text-muted">{{ t.transaction_date|date:"Y-m-d H:i" }}</td>
+          <td>{{ t.store.name|default:"—" }}</td>
+          <td>{{ t.item_count }}</td>
+          <td class="fw-semibold tabular-nums">${{ t.total_amount|floatformat:2 }}</td>
+        </tr>
+      {% empty %}
+        <tr><td colspan="5" class="text-center py-4 text-muted">No baskets recorded for this customer.</td></tr>
+      {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% endblock %}
