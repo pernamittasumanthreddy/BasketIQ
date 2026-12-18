@@ -1,0 +1,3 @@
+invoice_no,cust_id,order_date,sku,item_name,department,qty,price,line_total
+INV-701,C-71,2026-11-04 12:15:00,SKU-301,Ethiopian Roast Coffee,Pantry & Beverages,1,$12.90,$12.90
+INV-701,C-71,2026-11-04 12:15:00,SKU-302,Raw Cane Sugar,Pantry & Beverages,1,$3.60,$3.60
