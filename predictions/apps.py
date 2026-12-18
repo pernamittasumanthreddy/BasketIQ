@@ -1,5 +1,9 @@
+"""Django application configuration for predictions."""
+
 from django.apps import AppConfig
 
 
 class PredictionsConfig(AppConfig):
-    name = 'predictions'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "predictions"
+    verbose_name = "Temporal Purchase Predictions"
