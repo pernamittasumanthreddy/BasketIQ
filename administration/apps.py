@@ -1,5 +1,9 @@
+"""Django application configuration for administration."""
+
 from django.apps import AppConfig
 
 
 class AdministrationConfig(AppConfig):
-    name = 'administration'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "administration"
+    verbose_name = "Governance & Administration"
