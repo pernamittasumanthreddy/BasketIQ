@@ -1,0 +1,5 @@
+transaction_id,customer_id,transaction_date,product_id,product_name,category,quantity,unit_price,total_price
+TXN-801,CUST-81,2026-11-01 09:00:00,SKU-101,Artisan Sourdough Bread,Dairy & Bakery,1,5.50,5.50
+TXN-801,CUST-81,2026-11-01 09:00:00,SKU-101,Artisan Sourdough Bread,Dairy & Bakery,1,5.50,5.50
+TXN-802,,2026-11-01 09:30:00,SKU-102,Cultured Sea Salt Butter,Dairy & Bakery,1,4.80,4.80
+TXN-803,CUST-83,not-a-date,BAD SKU!,Broken Row,Bakery,-2,3.00,-6.00
