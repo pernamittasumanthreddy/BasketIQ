@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 import pytest
 from django.db import IntegrityError
 from django.utils import timezone
