@@ -1,5 +1,9 @@
+"""Django application configuration for reports."""
+
 from django.apps import AppConfig
 
 
 class ReportsConfig(AppConfig):
-    name = 'reports'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "reports"
+    verbose_name = "Report Exports (CSV, Excel, PDF)"
