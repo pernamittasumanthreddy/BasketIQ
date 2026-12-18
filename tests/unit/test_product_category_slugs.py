@@ -1,4 +1,5 @@
 from decimal import Decimal
+
 import pytest
 
 from products.models import Product, ProductCategory
