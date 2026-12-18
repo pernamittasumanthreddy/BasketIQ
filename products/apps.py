@@ -1,5 +1,9 @@
+"""Django application configuration for products."""
+
 from django.apps import AppConfig
 
 
 class ProductsConfig(AppConfig):
-    name = 'products'
+    default_auto_field = "django.db.models.BigAutoField"
+    name = "products"
+    verbose_name = "Product Catalog & Performance"
